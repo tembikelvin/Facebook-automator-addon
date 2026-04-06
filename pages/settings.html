@@ -1,0 +1,94 @@
+<!-- Settings Page -->
+<div class="page" id="page-settings">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Settings</h1>
+      <p class="page-subtitle">Configure automation behavior</p>
+    </div>
+  </div>
+  
+  <div class="page-content">
+    <div class="card">
+      <div class="card-header">
+        <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <h3 class="card-title">Automation Settings</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">Delay Between Actions (seconds)</label>
+          <input type="number" id="actionDelay" value="3" min="1" max="30" class="form-input">
+          <p class="form-hint">Base delay between automated actions</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Random Delay Variance (±seconds)</label>
+          <input type="number" id="delayVariance" value="2" min="0" max="10" class="form-input">
+          <p class="form-hint">Random variance for more human-like behavior</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Concurrent Tabs</label>
+          <input type="number" id="maxTabs" value="5" min="1" max="10" class="form-input">
+          <p class="form-hint">Number of accounts to run simultaneously</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <h3 class="card-title">Behavior Settings</h3>
+      </div>
+      <div class="card-body">
+        <label class="checkbox-label">
+          <input type="checkbox" id="humanBehavior" checked class="checkbox">
+          <span>Enable Human-like Behavior</span>
+          <p class="form-hint">Simulates human typing, mouse movements, and random delays</p>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="randomScroll" checked class="checkbox">
+          <span>Random Scrolling</span>
+          <p class="form-hint">Randomly scroll pages before performing actions</p>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="mouseMovement" checked class="checkbox">
+          <span>Mouse Movement Simulation</span>
+          <p class="form-hint">Simulate mouse movements before clicks</p>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <h3 class="card-title">Proxy Settings</h3>
+      </div>
+      <div class="card-body">
+        <label class="checkbox-label">
+          <input type="checkbox" id="proxyEnabled" class="checkbox">
+          <span>Enable Proxy Rotation</span>
+          <p class="form-hint">Use proxies configured per account</p>
+        </label>
+        <div class="form-group">
+          <label class="form-label">Proxy Format</label>
+          <select id="proxyFormat" class="form-select">
+            <option value="http">HTTP (http://ip:port)</option>
+            <option value="socks5">SOCKS5 (socks5://ip:port)</option>
+            <option value="auth">With Auth (http://user:pass@ip:port)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button id="saveSettings" class="btn btn-primary btn-large">
+      <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+      </svg>
+      Save Settings
+    </button>
+  </div>
+</div>

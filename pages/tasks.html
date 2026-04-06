@@ -1,0 +1,135 @@
+<!-- Tasks Page -->
+<div class="page" id="page-tasks">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Tasks</h1>
+      <p class="page-subtitle">Automate actions across accounts</p>
+    </div>
+  </div>
+  
+  <div class="page-content">
+    <div class="card">
+      <div class="card-header">
+        <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        <h3 class="card-title">Active Sessions</h3>
+        <span class="count-badge" id="sessionCount">0/5</span>
+      </div>
+      <div id="sessionsList" class="sessions-list">
+        <div class="empty-state-small">No active sessions</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        <h3 class="card-title">Photo Pool</h3>
+        <span class="count-badge" id="photoCount">0 photos</span>
+      </div>
+      <div class="card-body">
+        <div class="photo-upload-area">
+          <input type="file" id="photoUpload" accept="image/jpeg,image/png,image/gif,image/webp" multiple style="display:none">
+          <button class="btn btn-secondary" id="uploadPhotosBtn">
+            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+            </svg>
+            Upload Photos
+          </button>
+          <button class="btn btn-secondary" id="openInWindowBtn" title="Open in new window for better photo management">
+            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
+            Open in Window
+          </button>
+          <span id="storageSize" class="storage-info">0 MB</span>
+        </div>
+        <div id="uploadProgress" class="upload-progress" style="display:none;">
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <div id="progressText" class="progress-text">Uploading 0/0 photos...</div>
+        </div>
+        <div id="photoGrid" class="photo-grid">
+          <div class="empty-state-small">No photos uploaded yet</div>
+        </div>
+        <div class="photo-actions" id="photoActions" style="display:none;">
+          <button class="btn btn-secondary btn-sm" onclick="deleteSelectedPhotos()">Delete Selected</button>
+          <button class="btn btn-danger btn-sm" id="clearPhotoPool">Clear All Photos</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+        </svg>
+        <h3 class="card-title">Configure Task</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">Task Type</label>
+          <select id="taskType" class="form-select">
+            <option value="">Choose task...</option>
+            <option value="like">Like Posts</option>
+            <option value="post">Create Post</option>
+            <option value="comment">Comment</option>
+            <option value="review">Write Review</option>
+            <option value="profile">Edit Profile</option>
+          </select>
+        </div>
+        <div id="taskConfig" class="task-config"></div>
+        
+        <!-- Post Variations Section -->
+        <div id="variationConfig" class="variation-config" style="display:none">
+          <div class="variation-header">
+            <h4 class="variation-title">Post Variations</h4>
+            <label class="variation-toggle">
+              <input type="checkbox" id="enableVariations"> Enable post variations
+            </label>
+          </div>
+          
+          <div id="variationContent" class="variation-content" style="display:none">
+            <div id="variationsList" class="variations-list">
+              <!-- Variations will be rendered here -->
+            </div>
+            
+            <button class="btn btn-secondary btn-sm" id="addVariation">
+              <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Add Variation
+            </button>
+            
+            <div class="variation-preview" id="variationPreviewSection" style="display:none">
+              <h4 class="preview-title">Preview (first 3 variations)</h4>
+              <div id="variationPreviews" class="variation-previews-grid">
+                <!-- Previews will be rendered here -->
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="button-group">
+          <button id="runTask" class="btn btn-success" disabled>
+            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Run Task
+          </button>
+          <button id="stopTask" class="btn btn-danger" disabled>
+            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+            </svg>
+            Stop
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

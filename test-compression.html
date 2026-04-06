@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Compression Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 3px;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+        img {
+            max-width: 200px;
+            margin: 10px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <h1>Photo Compression Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Photo Compression</h2>
+        <input type="file" id="fileInput" accept="image/*">
+        <button onclick="testCompression()">Test Compression</button>
+        <div id="results"></div>
+    </div>
+
+    <script src="js/photo-manager.js"></script>
+    <script>
+        async function testCompression() {
+            const fileInput = document.getElementById('fileInput');
+            const resultsDiv = document.getElementById('results');
+            
+            if (!fileInput.files.length) {
+                resultsDiv.innerHTML = '<div class="result error">Please select a file first</div>';
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            resultsDiv.innerHTML = '<div class="result">Testing compression...</div>';
+            
+            try {
+                // Initialize PhotoManager
+                await photoManager.initialize();
+                
+                // Test validation
+                const validation = photoManager.validatePhoto(file);
+                let html = `<div class="result">
+                    <strong>Original File:</strong><br>
+                    Name: ${file.name}<br>
+                    Type: ${file.type}<br>
+                    Size: ${(file.size / 1024 / 1024).toFixed(2)} MB<br>
+                    Validation: <span class="${validation.valid ? 'success' : 'error'}">${validation.valid ? 'PASSED' : 'FAILED'}</span>
+                    ${validation.error ? `<br>Error: ${validation.error}` : ''}
+                </div>`;
+                
+                if (!validation.valid) {
+                    resultsDiv.innerHTML = html;
+                    return;
+                }
+                
+                // Test compression
+                const compressedBlob = await photoManager.compressPhoto(file);
+                html += `<div class="result success">
+                    <strong>Compressed Image:</strong><br>
+                    Size: ${(compressedBlob.size / 1024 / 1024).toFixed(2)} MB<br>
+                    Compression Ratio: ${((1 - compressedBlob.size / file.size) * 100).toFixed(1)}%<br>
+                    Quality: 85%<br>
+                    Max Width: 1920px
+                </div>`;
+                
+                // Test thumbnail generation
+                const thumbnail = await photoManager._generateThumbnail(file);
+                html += `<div class="result success">
+                    <strong>Thumbnail:</strong><br>
+                    Size: 200x200px<br>
+                    Format: Base64<br>
+                    Length: ${thumbnail.length} characters
+                </div>`;
+                
+                // Display images
+                const originalUrl = URL.createObjectURL(file);
+                const compressedUrl = URL.createObjectURL(compressedBlob);
+                const thumbnailUrl = `data:${file.type};base64,${thumbnail}`;
+                
+                html += `<div class="result">
+                    <strong>Visual Comparison:</strong><br>
+                    <div>
+                        <div>Original:</div>
+                        <img src="${originalUrl}" alt="Original">
+                    </div>
+                    <div>
+                        <div>Compressed:</div>
+                        <img src="${compressedUrl}" alt="Compressed">
+                    </div>
+                    <div>
+                        <div>Thumbnail (200x200):</div>
+                        <img src="${thumbnailUrl}" alt="Thumbnail">
+                    </div>
+                </div>`;
+                
+                resultsDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="result error">
+                    <strong>Error:</strong> ${error.message}
+                </div>`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhotoManager Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    .test-section {
+      margin: 20px 0;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .test-result {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 3px;
+    }
+    .success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>PhotoManager Test Suite</h1>
+  
+  <div class="test-section">
+    <h2>Test 1: Initialize Database</h2>
+    <button onclick="testInitialize()">Run Test</button>
+    <div id="test1-result"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Test 2: Validate Photos</h2>
+    <button onclick="testValidation()">Run Test</button>
+    <div id="test2-result"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Test 3: Get Empty Photo Pool</h2>
+    <button onclick="testEmptyPool()">Run Test</button>
+    <div id="test3-result"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Test 4: Storage Size</h2>
+    <button onclick="testStorageSize()">Run Test</button>
+    <div id="test4-result"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Test 5: Metadata</h2>
+    <button onclick="testMetadata()">Run Test</button>
+    <div id="test5-result"></div>
+  </div>
+
+  <div class="test-section">
+    <button onclick="runAllTests()" style="background-color: #007bff; color: white; font-weight: bold;">Run All Tests</button>
+    <button onclick="clearDatabase()" style="background-color: #dc3545; color: white;">Clear Database</button>
+  </div>
+
+  <script src="js/photo-manager.js"></script>
+  <script>
+    let manager;
+
+    async function initManager() {
+      if (!manager) {
+        manager = new PhotoManager();
+        await manager.initialize();
+      }
+      return manager;
+    }
+
+    function showResult(elementId, success, message) {
+      const element = document.getElementById(elementId);
+      element.className = `test-result ${success ? 'success' : 'error'}`;
+      element.textContent = success ? `✓ ${message}` : `✗ ${message}`;
+    }
+
+    async function testInitialize() {
+      try {
+        const mgr = new PhotoManager();
+        await mgr.initialize();
+        
+        const hasPhotosStore = mgr.db.objectStoreNames.contains('photos');
+        const hasMetadataStore = mgr.db.objectStoreNames.contains('photoMetadata');
+        
+        if (hasPhotosStore && hasMetadataStore) {
+          showResult('test1-result', true, 'Database initialized successfully with both object stores');
+        } else {
+          showResult('test1-result', false, 'Missing object stores');
+        }
+      } catch (error) {
+        showResult('test1-result', false, `Error: ${error.message}`);
+      }
+    }
+
+    async function testValidation() {
+      try {
+        const mgr = await initManager();
+        
+        // Test valid JPEG
+        const validJpeg = new File(['test'], 'test.jpg', { type: 'image/jpeg' });
+        const result1 = mgr.validatePhoto(validJpeg);
+        
+        // Test valid PNG
+        const validPng = new File(['test'], 'test.png', { type: 'image/png' });
+        const result2 = mgr.validatePhoto(validPng);
+        
+        // Test invalid format
+        const invalidFile = new File(['test'], 'test.txt', { type: 'text/plain' });
+        const result3 = mgr.validatePhoto(invalidFile);
+        
+        // Test oversized file (11MB)
+        const largeContent = new Array(11 * 1024 * 1024).fill('x').join('');
+        const largeFile = new File([largeContent], 'large.jpg', { type: 'image/jpeg' });
+        const result4 = mgr.validatePhoto(largeFile);
+        
+        if (result1.valid && result2.valid && !result3.valid && !result4.valid) {
+          showResult('test2-result', true, 'All validation tests passed');
+        } else {
+          showResult('test2-result', false, 'Validation logic incorrect');
+        }
+      } catch (error) {
+        showResult('test2-result', false, `Error: ${error.message}`);
+      }
+    }
+
+    async function testEmptyPool() {
+      try {
+        const mgr = await initManager();
+        await mgr.clearPool();
+        const photos = await mgr.getPhotos();
+        
+        if (Array.isArray(photos) && photos.length === 0) {
+          showResult('test3-result', true, 'Empty pool returns empty array');
+        } else {
+          showResult('test3-result', false, `Expected empty array, got ${photos.length} photos`);
+        }
+      } catch (error) {
+        showResult('test3-result', false, `Error: ${error.message}`);
+      }
+    }
+
+    async function testStorageSize() {
+      try {
+        const mgr = await initManager();
+        await mgr.clearPool();
+        const size = await mgr.getStorageSize();
+        
+        if (size === 0) {
+          showResult('test4-result', true, 'Storage size is 0 for empty pool');
+        } else {
+          showResult('test4-result', false, `Expected 0, got ${size}`);
+        }
+      } catch (error) {
+        showResult('test4-result', false, `Error: ${error.message}`);
+      }
+    }
+
+    async function testMetadata() {
+      try {
+        const mgr = await initManager();
+        await mgr.clearPool();
+        const metadata = await mgr.getMetadata();
+        
+        if (metadata.totalSize === 0 && metadata.photoCount === 0) {
+          showResult('test5-result', true, 'Metadata correct for empty pool');
+        } else {
+          showResult('test5-result', false, `Unexpected metadata: ${JSON.stringify(metadata)}`);
+        }
+      } catch (error) {
+        showResult('test5-result', false, `Error: ${error.message}`);
+      }
+    }
+
+    async function runAllTests() {
+      await testInitialize();
+      await testValidation();
+      await testEmptyPool();
+      await testStorageSize();
+      await testMetadata();
+    }
+
+    async function clearDatabase() {
+      try {
+        const mgr = await initManager();
+        await mgr.clearPool();
+        alert('Database cleared successfully');
+      } catch (error) {
+        alert(`Error clearing database: ${error.message}`);
+      }
+    }
+  </script>
+</body>
+</html>

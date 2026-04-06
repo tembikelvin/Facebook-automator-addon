@@ -1,0 +1,36 @@
+{
+  "manifest_version": 2,
+  "name": "Facebook Multi-Account Manager",
+  "version": "1.0.0",
+  "description": "Manage up to 100 Facebook accounts with automated tasks",
+  "permissions": [
+    "storage",
+    "tabs",
+    "cookies",
+    "webRequest",
+    "*://*.facebook.com/*"
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  },
+  "browser_action": {
+    "default_title": "FB Account Manager",
+    "default_popup": "sidebar.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.facebook.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    "pages/*.html"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
